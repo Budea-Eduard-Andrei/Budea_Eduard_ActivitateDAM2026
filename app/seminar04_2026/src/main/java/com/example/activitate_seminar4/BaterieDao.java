@@ -28,4 +28,13 @@ public interface BaterieDao {
 
     @Query("SELECT COUNT(*) FROM baterii")
     int getNumarBaterii();
+
+    @Query("SELECT * FROM baterii WHERE capacitate >= :minim")
+    List<Baterie> getCuCapacitateMinima(int minim);
+
+    @Query("SELECT * FROM baterii WHERE esteReincarcabila = :areFastCharge")
+    List<Baterie> getDupaFastCharge(boolean areFastCharge);
+
+    @Query("SELECT * FROM baterii ORDER BY capacitate DESC")
+    List<Baterie> getOrdonateDupaCapacitate();
 }

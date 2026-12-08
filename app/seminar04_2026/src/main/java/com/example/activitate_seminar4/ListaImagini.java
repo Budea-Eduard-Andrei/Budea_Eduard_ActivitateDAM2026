@@ -34,24 +34,24 @@ public class ListaImagini extends AppCompatActivity {
         Toast.makeText(this, "Se descarcă imaginile...", Toast.LENGTH_SHORT).show();
 
         String[] linkuriImagini = {
-                BAZA + "0/05/Acp_tzero_dsc00309.jpg/330px-Acp_tzero_dsc00309.jpg",
-                BAZA + "2/21/Alkali_battery_5.jpg/330px-Alkali_battery_5.jpg",
-                BAZA + "e/ee/Photo-CarBattery.jpg/330px-Photo-CarBattery.jpg",
-                BAZA + "4/41/20250825_203820_Samsung_battery_from_Samsung_Galaxy_Tab_2_7.0.jpg/330px-20250825_203820_Samsung_battery_from_Samsung_Galaxy_Tab_2_7.0.jpg",
-                BAZA + "1/1a/Li_ion_laptop_battery.jpg/330px-Li_ion_laptop_battery.jpg"
+                BAZA + "d/d8/17-11-13-Powerbank-Anker_RR79816.jpg/330px-17-11-13-Powerbank-Anker_RR79816.jpg",
+                BAZA + "9/97/Powerbank_Xiaomi%2C_1.jpg/330px-Powerbank_Xiaomi%2C_1.jpg",
+                BAZA + "e/ef/SAMSUNG_BATTERY_PACK_%28POWER_BANK%29_EB-PG850.jpg/330px-SAMSUNG_BATTERY_PACK_%28POWER_BANK%29_EB-PG850.jpg",
+                BAZA + "a/a0/Powerbank_Trust_24677-02.jpg/330px-Powerbank_Trust_24677-02.jpg",
+                BAZA + "6/6f/2023_Powerbank_Green_Cell_PowerPlay_20_%281%29.jpg/330px-2023_Powerbank_Green_Cell_PowerPlay_20_%281%29.jpg"
         };
         String[] texte = {
-                "Pachet de baterii",
-                "Baterii Alcaline",
-                "Baterie Auto",
-                "Baterie Tabletă",
-                "Baterie Laptop"
+                "Baterie externă Anker",
+                "Baterie externă Xiaomi",
+                "Baterie externă Samsung",
+                "Baterie externă Trust",
+                "Baterie externă Green Cell"
         };
         String[] linkuriPagini = {
-                "https://en.wikipedia.org/wiki/Battery_pack",
-                "https://ro.wikipedia.org/wiki/Baterie_alcalin%C4%83",
-                "https://ro.wikipedia.org/wiki/Acumulator_cu_plumb",
-                "https://en.wikipedia.org/wiki/Lithium_polymer_battery",
+                "https://en.wikipedia.org/wiki/Anker_Innovations",
+                "https://en.wikipedia.org/wiki/Xiaomi",
+                "https://en.wikipedia.org/wiki/Samsung_Electronics",
+                "https://en.wikipedia.org/wiki/Power_bank",
                 "https://en.wikipedia.org/wiki/Lithium-ion_battery"
         };
 
@@ -62,19 +62,9 @@ public class ListaImagini extends AppCompatActivity {
             List<ImaginiDomeniu> descarcate = new ArrayList<>();
 
             for (int i = 0; i < linkuriImagini.length; i++) {
-                try {
-                    URL url = new URL(linkuriImagini[i]);
-                    HttpURLConnection con = (HttpURLConnection) url.openConnection();
-                    InputStream is = con.getInputStream();
-                    Bitmap imagine = BitmapFactory.decodeStream(is);
-                    is.close();
-                    con.disconnect();
-
-                    if (imagine != null) {
-                        descarcate.add(new ImaginiDomeniu(texte[i], imagine, linkuriPagini[i]));
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                Bitmap imagine = descarcaImagine(linkuriImagini[i]);
+                if (imagine != null) {
+                    descarcate.add(new ImaginiDomeniu(texte[i], imagine, linkuriPagini[i]));
                 }
             }
 
@@ -98,5 +88,35 @@ public class ListaImagini extends AppCompatActivity {
             it.putExtra("link", listaObiecte.get(position).getLink());
             startActivity(it);
         });
+    }
+
+    private Bitmap descarcaImagine(String link) {
+        for (int incercare = 1; incercare <= 3; incercare++) {
+            try {
+                URL url = new URL(link);
+                HttpURLConnection con = (HttpURLConnection) url.openConnection();
+                con.setRequestProperty("User-Agent", "ActivitateSeminar4/1.0 (Android; proiect studentesc)");
+                con.setConnectTimeout(10000);
+                con.setReadTimeout(10000);
+
+                InputStream is = con.getInputStream();
+                Bitmap imagine = BitmapFactory.decodeStream(is);
+                is.close();
+                con.disconnect();
+
+                if (imagine != null) {
+                    return imagine;
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                return null;
+            }
+        }
+        return null;
     }
 }

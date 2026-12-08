@@ -33,6 +33,41 @@
         android:text="Caută în baza de date"
         android:layout_marginBottom="8dp" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <Button
+            android:id="@+id/btnCapacitate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="≥10000" />
+
+        <Button
+            android:id="@+id/btnFastCharge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Fast" />
+
+        <Button
+            android:id="@+id/btnSorteaza"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Sortează" />
+
+        <Button
+            android:id="@+id/btnToate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Toate" />
+    </LinearLayout>
+
     <ListView
         android:id="@+id/listViewBaterii"
         android:layout_width="match_parent"

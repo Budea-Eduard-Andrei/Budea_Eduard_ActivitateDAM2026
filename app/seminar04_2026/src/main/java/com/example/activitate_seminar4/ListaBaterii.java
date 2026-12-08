@@ -1,5 +1,6 @@
 package com.example.activitate_seminar4;
 
+import java.util.List;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -58,6 +59,16 @@ public class ListaBaterii extends AppCompatActivity {
             }
         });
 
+        Button btnCapacitate = findViewById(R.id.btnCapacitate);
+        Button btnFastCharge = findViewById(R.id.btnFastCharge);
+        Button btnSorteaza = findViewById(R.id.btnSorteaza);
+        Button btnToate = findViewById(R.id.btnToate);
+
+        btnCapacitate.setOnClickListener(v -> afiseaza(dao.getCuCapacitateMinima(10000)));
+        btnFastCharge.setOnClickListener(v -> afiseaza(dao.getDupaFastCharge(true)));
+        btnSorteaza.setOnClickListener(v -> afiseaza(dao.getOrdonateDupaCapacitate()));
+        btnToate.setOnClickListener(v -> incarcaLista());
+
         btnInapoi.setOnClickListener(v -> finish());
     }
 
@@ -73,4 +84,12 @@ public class ListaBaterii extends AppCompatActivity {
         adapter.notifyDataSetChanged();
         tvNumar.setText("Baterii în baza de date: " + dao.getNumarBaterii());
     }
+
+    private void afiseaza(List<Baterie> rezultat) {
+        listaBaterii.clear();
+        listaBaterii.addAll(rezultat);
+        adapter.notifyDataSetChanged();
+        tvNumar.setText("Rezultate: " + rezultat.size());
+    }
+
 }
