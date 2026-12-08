@@ -2,22 +2,22 @@ package com.example.activitate_seminar4;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 
 public class ListaBaterii extends AppCompatActivity {
 
-    private ArrayList<Baterie> listaPrimita = null;
-    private BaterieAdapter adapter = null;
-    private int idModificat = -1;
+    private final ArrayList<Baterie> listaBaterii = new ArrayList<>();
+    private BaterieAdapter adapter;
+    private BaterieDao dao;
+    private TextView tvNumar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,57 +26,51 @@ public class ListaBaterii extends AppCompatActivity {
 
         ListView listView = findViewById(R.id.listViewBaterii);
         Button btnInapoi = findViewById(R.id.btnInapoi);
-        Intent intent = getIntent();
+        Button btnCauta = findViewById(R.id.btnCauta);
+        EditText etCautaMarca = findViewById(R.id.etCautaMarca);
+        tvNumar = findViewById(R.id.tvNumar);
 
-        if (intent != null && intent.hasExtra("lista_baterii")) {
-            listaPrimita = intent.getParcelableArrayListExtra("lista_baterii");
+        dao = BazaDeDate.getInstance(this).baterieDao();
 
-            if (listaPrimita != null) {
-                adapter = new BaterieAdapter(this, R.layout.layoutlistview, listaPrimita);
-                listView.setAdapter(adapter);
+        adapter = new BaterieAdapter(this, R.layout.layoutlistview, listaBaterii);
+        listView.setAdapter(adapter);
 
-                listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                    @Override
-                    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                        Intent intentModifica = new Intent(ListaBaterii.this, AdaugaBaterie.class);
-                        intentModifica.putExtra("obiect_baterie", listaPrimita.get(position));
-                        idModificat = position;
-                        startActivityForResult(intentModifica, 2);
-                    }
-                });
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            Intent intentModifica = new Intent(ListaBaterii.this, AdaugaBaterie.class);
+            intentModifica.putExtra("obiect_baterie", listaBaterii.get(position));
+            startActivity(intentModifica);
+        });
 
-                listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
-                    @Override
-                    public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
-                        listaPrimita.remove(position);
-                        adapter.notifyDataSetChanged();
-                        Toast.makeText(ListaBaterii.this, "Baterie ștearsă!", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                });
-            }
-        }
+        listView.setOnItemLongClickListener((parent, view, position, id) -> {
+            dao.delete(listaBaterii.get(position));
+            incarcaLista();
+            Toast.makeText(this, "Baterie ștearsă!", Toast.LENGTH_SHORT).show();
+            return true;
+        });
 
-        btnInapoi.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
+        btnCauta.setOnClickListener(v -> {
+            String marca = etCautaMarca.getText().toString().trim();
+            Baterie gasita = dao.getDupaMarca(marca);
+            if (gasita != null) {
+                Toast.makeText(this, gasita.toString(), Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Nu există nicio baterie cu marca " + marca, Toast.LENGTH_SHORT).show();
             }
         });
+
+        btnInapoi.setOnClickListener(v -> finish());
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onResume() {
+        super.onResume();
+        incarcaLista();
+    }
 
-        if (requestCode == 2 && resultCode == RESULT_OK && data != null) {
-            Baterie baterieModificata = data.getParcelableExtra("obiect_baterie");
-
-            if (baterieModificata != null && idModificat != -1) {
-                listaPrimita.set(idModificat, baterieModificata);
-                adapter.notifyDataSetChanged();
-                Toast.makeText(this, "Baterie modificată cu succes!", Toast.LENGTH_SHORT).show();
-            }
-        }
+    private void incarcaLista() {
+        listaBaterii.clear();
+        listaBaterii.addAll(dao.getAll());
+        adapter.notifyDataSetChanged();
+        tvNumar.setText("Baterii în baza de date: " + dao.getNumarBaterii());
     }
 }

@@ -2,7 +2,6 @@ package com.example.activitate_seminar4;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -15,6 +14,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class AdaugaBaterie extends AppCompatActivity {
+
+    private Baterie bateriePrimita = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,9 +33,11 @@ public class AdaugaBaterie extends AppCompatActivity {
         Spinner spinnerCapacitate = findViewById(R.id.spinnerCapacitate);
         Button btnSalveaza = findViewById(R.id.btnSalveazaDate);
 
+        BaterieDao dao = BazaDeDate.getInstance(this).baterieDao();
+
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra("obiect_baterie")) {
-            Baterie bateriePrimita = intent.getParcelableExtra("obiect_baterie");
+            bateriePrimita = intent.getParcelableExtra("obiect_baterie");
 
             if (bateriePrimita != null) {
                 etMarca.setText(bateriePrimita.getMarca());
@@ -50,23 +53,25 @@ public class AdaugaBaterie extends AppCompatActivity {
             }
         }
 
-        btnSalveaza.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String marca = etMarca.getText().toString();
-                boolean areFastCharge = switchFastCharge.isChecked();
+        btnSalveaza.setOnClickListener(v -> {
+            String marca = etMarca.getText().toString();
+            boolean areFastCharge = switchFastCharge.isChecked();
+            int capacitate = Integer.parseInt(spinnerCapacitate.getSelectedItem().toString());
 
-                String valoareSpinner = spinnerCapacitate.getSelectedItem().toString();
-                int capacitate = Integer.parseInt(valoareSpinner);
+            Baterie baterieNoua = new Baterie(marca, capacitate, areFastCharge);
 
-                Baterie baterieNoua = new Baterie(marca, capacitate, areFastCharge);
-
-                Intent intentReturn = new Intent();
-                intentReturn.putExtra("obiect_baterie", baterieNoua);
-
-                setResult(RESULT_OK, intentReturn);
-                finish();
+            if (bateriePrimita != null) {
+                baterieNoua.setId(bateriePrimita.getId());
+                dao.update(baterieNoua);
+            } else {
+                long idGenerat = dao.insert(baterieNoua);
+                baterieNoua.setId((int) idGenerat);
             }
+
+            Intent intentReturn = new Intent();
+            intentReturn.putExtra("obiect_baterie", baterieNoua);
+            setResult(RESULT_OK, intentReturn);
+            finish();
         });
     }
 }

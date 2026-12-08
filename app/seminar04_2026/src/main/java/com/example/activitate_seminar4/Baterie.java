@@ -3,7 +3,15 @@ package com.example.activitate_seminar4;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "baterii")
 public class Baterie implements Parcelable {
+
+    @PrimaryKey(autoGenerate = true)
+    private int id;
 
     private String marca;
     private int capacitate;
@@ -16,7 +24,9 @@ public class Baterie implements Parcelable {
         this.esteReincarcabila = esteReincarcabila;
     }
 
+    @Ignore
     protected Baterie(Parcel in) {
+        id = in.readInt();
         marca = in.readString();
         capacitate = in.readInt();
         esteReincarcabila = in.readByte() != 0;
@@ -35,21 +45,15 @@ public class Baterie implements Parcelable {
         }
     };
 
-    public String getMarca() {
-        return marca;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public String getPutereIncarcare() {
-        return putereIncarcare;
-    }
+    public String getMarca() { return marca; }
+    public int getCapacitate() { return capacitate; }
+    public boolean isEsteReincarcabila() { return esteReincarcabila; }
 
-    public int getCapacitate() {
-        return capacitate;
-    }
-
-    public boolean isEsteReincarcabila() {
-        return esteReincarcabila;
-    }
+    public String getPutereIncarcare() { return putereIncarcare; }
+    public void setPutereIncarcare(String putereIncarcare) { this.putereIncarcare = putereIncarcare; }
 
     @Override
     public int describeContents() {
@@ -58,6 +62,7 @@ public class Baterie implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeInt(id);
         dest.writeString(marca);
         dest.writeInt(capacitate);
         dest.writeByte((byte) (esteReincarcabila ? 1 : 0));

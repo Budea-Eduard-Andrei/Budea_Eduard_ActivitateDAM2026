@@ -13,6 +13,26 @@
         android:textStyle="bold"
         android:layout_marginBottom="16dp"/>
 
+    <TextView
+        android:id="@+id/tvNumar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp" />
+
+    <EditText
+        android:id="@+id/etCautaMarca"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Caută după marcă"
+        android:inputType="text" />
+
+    <Button
+        android:id="@+id/btnCauta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Caută în baza de date"
+        android:layout_marginBottom="8dp" />
+
     <ListView
         android:id="@+id/listViewBaterii"
         android:layout_width="match_parent"
